@@ -1,11 +1,7 @@
+import { EmbedBuilder } from "discord.js";
+import { Client, GatewayIntentBits, REST, Routes } from "discord.js";
 import "dotenv/config";
-import {
-  Client,
-  GatewayIntentBits,
-  REST,
-  Routes,
-  SlashCommandBuilder,
-} from "discord.js";
+import { resultsCommand } from "./commands.js";
 import { fetchPlayedMatches, formatPlayedLines } from "./ggscore.js";
 
 const token = process.env.DISCORD_TOKEN;
@@ -14,10 +10,6 @@ if (!token) {
   process.exit(1);
 }
 
-const resultsCommand = new SlashCommandBuilder()
-  .setName("results")
-  .setDescription("Recent CS2 match results (GGScore API)");
-
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 
 client.once("ready", () => {
@@ -25,24 +17,34 @@ client.once("ready", () => {
 });
 
 client.on("interactionCreate", async (interaction) => {
-  if (!interaction.isChatInputCommand()) return;
-  if (interaction.commandName !== "results") return;
+  if (!interaction.isChatInputCommand() || interaction.commandName !== "results") return;
 
   await interaction.deferReply();
   try {
-    const body = await fetchPlayedMatches(5);
-    const lines = formatPlayedLines(body);
-    await interaction.editReply({ content: lines.join("\n") });
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    await interaction.editReply({ content: `Could not fetch matches: ${msg}` });
+    const { body, stale } = await fetchPlayedMatches(5);
+    const embed = new EmbedBuilder()
+      .setTitle(stale ? "Recent CS2 results (cached)" : "Recent CS2 results")
+      .setDescription(formatPlayedLines(body).join("\n"))
+      .setColor(0xf0b90b)
+      .setFooter({ text: "Data: ggscore.net" })
+      .setTimestamp();
+    if (stale) {
+      embed.addFields({
+        name: "Temporary API outage",
+        value: "Showing the last successful response while GGScore recovers.",
+      });
+    }
+    await interaction.editReply({ embeds: [embed] });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    await interaction.editReply({ content: `Could not fetch matches: ${message}` });
   }
 });
 
 async function registerCommands() {
   const appId = process.env.DISCORD_APP_ID || client.user?.id;
   if (!appId) {
-    console.warn("Skip command register: set DISCORD_APP_ID or wait for ready");
+    console.warn("Skip command register: set DISCORD_APP_ID or run npm run register");
     return;
   }
   const rest = new REST({ version: "10" }).setToken(token);
@@ -55,8 +57,8 @@ async function registerCommands() {
 client.login(token).then(async () => {
   try {
     await registerCommands();
-  } catch (e) {
-    console.warn("Command registration failed:", e.message || e);
+  } catch (error) {
+    console.warn("Command registration failed:", error.message || error);
     console.warn("Run: DISCORD_APP_ID=... npm run register");
   }
 });
