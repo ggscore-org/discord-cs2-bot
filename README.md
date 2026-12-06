@@ -6,11 +6,11 @@
 
 Runnable **Discord.js** starter that posts recent Counter-Strike 2 series scores using the [GGScore CS2 Match Data API](https://ggscore.net). No HTML scraping or browser automation.
 
-- Website and free key: https://ggscore.net
-- API documentation: https://ggscore.net/docs
+- Website and free key: [ggscore.net](https://ggscore.net/developers?utm_source=github&utm_medium=referral&utm_campaign=discord_bot&utm_content=readme)
+- API documentation: [ggscore.net/docs](https://ggscore.net/docs?utm_source=github&utm_medium=referral&utm_campaign=discord_bot&utm_content=readme)
 - Step-by-step guide: https://ggscore.net/guides/cs2-discord-bot-api
 - Telegram starter: https://github.com/ggscore-org/telegram-cs2-bot
-- JavaScript and Python SDKs: https://ggscore.net/developers
+- JavaScript and Python SDKs: [Developers hub](https://ggscore.net/developers?utm_source=github&utm_medium=referral&utm_campaign=discord_bot&utm_content=readme)
 
 ## Features
 
